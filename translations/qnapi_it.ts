@@ -1312,6 +1312,16 @@
         <translation>Non creare una copia dei sottotitoli esistenti. Sovrascrivili senza chiedere conferma.</translation>
     </message>
     <message>
+        <location filename="../gui/ui/frmoptions.ui"/>
+        <source>Add language code to subtitles file name</source>
+        <translation>Aggiungi il codice della lingua al nome del file dei sottotitoli</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/frmoptions.ui"/>
+        <source>For example movie.en.srt instead of movie.srt</source>
+        <translation>Ad esempio film.it.srt invece di film.srt</translation>
+    </message>
+    <message>
         <location filename="../gui/ui/frmoptions.ui" line="222"/>
         <source>User interface language:</source>
         <translation>Lingua interfaccia utente:</translation>

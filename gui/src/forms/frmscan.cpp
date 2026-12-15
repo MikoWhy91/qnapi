@@ -14,6 +14,7 @@
 
 #include "frmscan.h"
 #include "libqnapi.h"
+#include "subtitlelanguage.h"
 
 frmScan::frmScan(QWidget *parent, Qt::WindowFlags f)
     : QDialog(parent, f), scanConfig(LibQNapi::loadConfig().scanConfig()) {
@@ -132,6 +133,16 @@ void frmScan::pbScanClicked() {
     scanThread.setSearchPath(ui.leDirectory->text());
     scanThread.setFilters(ui.cbFilters->currentText());
     scanThread.setSkipFilters(ui.leSkipFilters->text());
+    const GeneralConfig generalConfig = LibQNapi::loadConfig().generalConfig();
+    QStringList subtitleLanguages;
+    if (generalConfig.langInFileName()) {
+      foreach (QString lang, QStringList({generalConfig.language(),
+                                          generalConfig.backupLanguage()})) {
+        QString langCode = SubtitleLanguage(lang).toTwoLetter();
+        if (!langCode.isEmpty()) subtitleLanguages << langCode;
+      }
+    }
+    scanThread.setSubtitleLanguages(subtitleLanguages);
     scanThread.setSkipIfSubtitlesExists(
         ui.cbSkipIfSubtitlesExists->isChecked());
     scanThread.setFollowSymLinks(ui.cbFollowSymLinks->isChecked());
@@ -252,6 +263,20 @@ void ScanFilesThread::run() {
   emit scanFinished(doScan(searchPath, filters));
 }
 
+bool ScanFilesThread::hasSubtitles(const QFileInfo &movie) const {
+  const QString basePath =
+      movie.absolutePath() + "/" + movie.completeBaseName() + ".";
+
+  foreach (QString subExt, staticConfig->subtitleExtensions()) {
+    if (QFile::exists(basePath + subExt)) return true;
+    foreach (QString lang, subtitleLanguages) {
+      if (QFile::exists(basePath + lang + "." + subExt)) return true;
+    }
+  }
+
+  return false;
+}
+
 bool ScanFilesThread::doScan(const QString &path, QDir::Filters filters) {
   QString myPath = QFileInfo(path).absoluteFilePath();
 
@@ -275,20 +300,7 @@ bool ScanFilesThread::doScan(const QString &path, QDir::Filters filters) {
     } else {
       if (!QFile::exists((*p).absoluteFilePath())) continue;
 
-      bool subtitleFileFound = false;
-      if (skipIfSubtitlesExists) {
-        foreach (QString subExt, staticConfig->subtitleExtensions()) {
-          if (QFile::exists((*p).absolutePath() + "/" +
-                            (*p).completeBaseName() + "." + subExt)) {
-            subtitleFileFound = true;
-            break;
-          }
-        }
-      }
-
-      if (subtitleFileFound) {
-        continue;
-      }
+      if (skipIfSubtitlesExists && hasSubtitles(*p)) continue;
 
       bool skip = false;
       for (QStringList::iterator s = skipFilters.begin();

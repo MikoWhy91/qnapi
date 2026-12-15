@@ -33,6 +33,7 @@ class TestConfig : public QObject {
     QCOMPARE(general.searchPolicy(), SP_BREAK_IF_FOUND);
     QCOMPARE(general.downloadPolicy(), DP_SHOW_LIST_IF_NEEDED);
     QCOMPARE(general.changePermissionsTo(), QString("644"));
+    QVERIFY(!general.langInFileName());
 
     const PostProcessingConfig pp = config.postProcessingConfig();
     QVERIFY(pp.enabled());
@@ -67,6 +68,7 @@ class TestConfig : public QObject {
                  .setGeneralConfig(config.generalConfig()
                                        .setLanguage("pl")
                                        .setBackupLanguage("en")
+                                       .setLangInFileName(true)
                                        .setSearchPolicy(SP_SEARCH_ALL)
                                        .setDownloadPolicy(DP_NEVER_SHOW_LIST)
                                        .setTmpPath(tmp.path()))
@@ -91,6 +93,7 @@ class TestConfig : public QObject {
     QCOMPARE(read.enabledEngines(), config.enabledEngines());
     QCOMPARE(read.generalConfig().language(), QString("pl"));
     QCOMPARE(read.generalConfig().backupLanguage(), QString("en"));
+    QVERIFY(read.generalConfig().langInFileName());
     QCOMPARE(read.generalConfig().searchPolicy(), SP_SEARCH_ALL);
     QCOMPARE(read.generalConfig().downloadPolicy(), DP_NEVER_SHOW_LIST);
     QCOMPARE(read.generalConfig().tmpPath(), tmp.path());

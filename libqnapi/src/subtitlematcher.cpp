@@ -13,12 +13,14 @@
 *****************************************************************************/
 
 #include "subtitlematcher.h"
+#include "subtitlelanguage.h"
+
 #include <QDir>
 
 SubtitleMatcher::SubtitleMatcher(
     bool _noBackup, bool _isPostProcessingEnabled, QString _ppSubFormat,
     QString _ppSubExtension, bool _changePermissions,
-    QString _changePermissionsTo,
+    QString _changePermissionsTo, bool _langInFileName,
     const QSharedPointer<const SubtitleFormatsRegistry>&
         subtitleFormatsRegistry)
     : noBackup(_noBackup),
@@ -27,22 +29,26 @@ SubtitleMatcher::SubtitleMatcher(
       ppSubExtension(_ppSubExtension),
       changePermissions(_changePermissions),
       changePermissionsTo(_changePermissionsTo),
+      langInFileName(_langInFileName),
       subtitleFormatsRegistry(subtitleFormatsRegistry) {}
 
 bool SubtitleMatcher::matchSubtitles(QString subtitlesTmpFilePath,
-                                     QString targetMovieFilePath) const {
+                                     QString targetMovieFilePath,
+                                     QString subtitlesLang) const {
   QFileInfo subtitlesTmpFileInfo(subtitlesTmpFilePath);
 
   if (!subtitlesTmpFileInfo.exists()) return false;
 
   QString targetExtension = selectTargetExtension(subtitlesTmpFileInfo);
 
+  QString langSuffix = selectLangSuffix(subtitlesLang);
+
   QString targetSubtitlesFilePath =
-      constructSubtitlePath(targetMovieFilePath, targetExtension);
+      constructSubtitlePath(targetMovieFilePath, targetExtension, langSuffix);
 
   if (!isWritablePath(targetSubtitlesFilePath)) return false;
 
-  removeOrCopy(targetMovieFilePath, targetSubtitlesFilePath);
+  removeOrCopy(targetMovieFilePath, targetSubtitlesFilePath, langSuffix);
 
   bool result = false;
 
@@ -79,11 +85,20 @@ QString SubtitleMatcher::selectTargetExtension(
 
 QString SubtitleMatcher::constructSubtitlePath(QString targetMovieFilePath,
                                                QString targetExtension,
+                                               QString langSuffix,
                                                QString baseSuffix) const {
   QFileInfo targetMovieFileInfo(targetMovieFilePath);
   return targetMovieFileInfo.path() + QDir::separator() +
-         targetMovieFileInfo.completeBaseName() + baseSuffix + "." +
-         targetExtension;
+         targetMovieFileInfo.completeBaseName() + baseSuffix + langSuffix +
+         "." + targetExtension;
+}
+
+QString SubtitleMatcher::selectLangSuffix(QString subtitlesLang) const {
+  if (!langInFileName) return "";
+
+  // unknown codes are skipped, they may come straight from a remote service
+  QString langCode = SubtitleLanguage(subtitlesLang).toTwoLetter();
+  return langCode.isEmpty() ? "" : "." + langCode;
 }
 
 bool SubtitleMatcher::isWritablePath(QString path) const {
@@ -92,12 +107,14 @@ bool SubtitleMatcher::isWritablePath(QString path) const {
 }
 
 void SubtitleMatcher::removeOrCopy(QString targetMoviefilePath,
-                                   QString targetSubtitlesFilePath) const {
+                                   QString targetSubtitlesFilePath,
+                                   QString langSuffix) const {
   if (QFile::exists(targetSubtitlesFilePath)) {
     if (!noBackup) {
       QFileInfo targetSubtitlesFileInfo(targetSubtitlesFilePath);
       QString newName = constructSubtitlePath(
-          targetMoviefilePath, targetSubtitlesFileInfo.suffix(), tr("_copy"));
+          targetMoviefilePath, targetSubtitlesFileInfo.suffix(), langSuffix,
+          tr("_copy"));
 
       if (QFile::exists(newName)) QFile::remove(newName);
 

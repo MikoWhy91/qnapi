@@ -40,6 +40,10 @@ class ScanFilesThread : public QNapiThread {
     skipFilters = filters.split(" ");
   }
   void setSkipIfSubtitlesExists(bool skip) { skipIfSubtitlesExists = skip; }
+  // language codes to look for in <movie>.<code>.<ext> next to <movie>.<ext>
+  void setSubtitleLanguages(const QStringList &languages) {
+    subtitleLanguages = languages;
+  }
   void setFollowSymLinks(bool follow) { followSymLinks = follow; }
 
   QStringList fileList;
@@ -50,11 +54,12 @@ class ScanFilesThread : public QNapiThread {
   void folderChange(const QString &folder);
 
  private:
+  bool hasSubtitles(const QFileInfo &movie) const;
   bool doScan(const QString &path, QDir::Filters filters);
 
   QSharedPointer<const StaticConfig> staticConfig;
   QString searchPath;
-  QStringList scanFilters, skipFilters;
+  QStringList scanFilters, skipFilters, subtitleLanguages;
   bool skipIfSubtitlesExists, followSymLinks;
   QSet<QString> visited;
 };

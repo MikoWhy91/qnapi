@@ -352,7 +352,8 @@ void frmOptions::writeConfig() {
           .setDownloadPolicy(
               static_cast<DownloadPolicy>(ui.cbDownloadPolicy->currentIndex()))
           .setChangePermissionsEnabled(ui.cbChangePermissions->isChecked())
-          .setChangePermissionsTo(permissions);
+          .setChangePermissionsTo(permissions)
+          .setLangInFileName(ui.cbLangInFileName->isChecked());
 
   QList<QPair<QString, bool> > updatedEnabledEngines;
   for (int i = 0; i < ui.twEngines->rowCount(); ++i) {
@@ -418,6 +419,7 @@ void frmOptions::readConfig(const QNapiConfig &config) {
   ui.cbLangBackup->setCurrentIndex(ui.cbLangBackup->findData(
       SubtitleLanguage(config.generalConfig().backupLanguage()).toTwoLetter()));
   ui.cbNoBackup->setChecked(config.generalConfig().noBackup());
+  ui.cbLangInFileName->setChecked(config.generalConfig().langInFileName());
   ui.cbQuietBatch->setChecked(config.generalConfig().quietBatch());
 
   ui.twEngines->clear();

@@ -124,6 +124,7 @@ QSharedPointer<const SubtitleMatcher> LibQNapi::subtitleMatcher(
                           config.postProcessingConfig().subExtension(),
                           config.generalConfig().changePermissionsEnabled(),
                           config.generalConfig().changePermissionsTo(),
+                          config.generalConfig().langInFileName(),
                           LibQNapi::subtitleFormatsRegistry()));
 }
 

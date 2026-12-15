@@ -12,6 +12,14 @@ clashing with upstream's moving `0.2.4-snapshot` builds.
 
 ## [Unreleased]
 
+### Added
+
+- Option to add the language code to the subtitles file name
+  (`movie.pl.srt` instead of `movie.srt`), off by default. In the GUI it is in
+  the general settings; `qnapic` reads it from `lang_in_file_name` in the
+  `[qnapi]` section of `qnapi.ini`. Scanning with "skip if subtitles exist"
+  recognizes such files for the preferred and alternative language.
+
 ## [0.3.0] - 2026-10-08
 
 First release of the maintained fork. A free

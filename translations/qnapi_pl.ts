@@ -1273,6 +1273,16 @@
         <translation>Nie twórz kopii istniejących napisów. Nadpisuj je bez pytania.</translation>
     </message>
     <message>
+        <location filename="../gui/ui/frmoptions.ui"/>
+        <source>Add language code to subtitles file name</source>
+        <translation>Dodawaj kod języka do nazwy pliku z napisami</translation>
+    </message>
+    <message>
+        <location filename="../gui/ui/frmoptions.ui"/>
+        <source>For example movie.en.srt instead of movie.srt</source>
+        <translation>Na przykład film.pl.srt zamiast film.srt</translation>
+    </message>
+    <message>
         <location filename="../gui/ui/frmoptions.ui" line="187"/>
         <source>Preferred subtitles language:</source>
         <translation>Preferowany język napisów:</translation>

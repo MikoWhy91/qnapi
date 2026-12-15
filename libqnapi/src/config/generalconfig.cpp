@@ -29,6 +29,7 @@ QString GeneralConfig::toString() const {
                   << "changePermissions: " << changePermissionsEnabled()
                   << Qt::endl
                   << "changePermissionsTo: " << changePermissionsTo()
-                  << Qt::endl;
+                  << Qt::endl
+                  << "langInFileName: " << langInFileName() << Qt::endl;
   return s;
 }

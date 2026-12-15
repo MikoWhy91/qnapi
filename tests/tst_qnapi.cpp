@@ -283,6 +283,40 @@ class TestQNapi : public QObject {
     QVERIFY(TestUtils::readFile(tmp.filePath("cli-ok.srt")).contains("good"));
   }
 
+  void languageCodeInFileName() {
+    QNapiConfig cfg = config().setGeneralConfig(
+        config().generalConfig().setLangInFileName(true).setNoBackup(false));
+    auto e = engine("A");
+    e->results["pl"] = {{"first", SUBTITLE_GOOD}};
+    QNapi napi(cfg, Engines{e});
+    const QString moviePath = movie("Some.Movie.2020.avi");
+    QCOMPARE(downloadForMovie(console, moviePath, 1, 1, cfg, napi), int(EC_OK));
+    QVERIFY(TestUtils::readFile(tmp.filePath("Some.Movie.2020.pl.srt"))
+                .contains("first"));
+    QVERIFY(!QFile::exists(tmp.filePath("Some.Movie.2020.srt")));
+
+    // the previous file is kept as a copy that still has the language code
+    e->results["pl"] = {{"second", SUBTITLE_GOOD}};
+    QCOMPARE(downloadForMovie(console, moviePath, 1, 1, cfg, napi), int(EC_OK));
+    QVERIFY(TestUtils::readFile(tmp.filePath("Some.Movie.2020.pl.srt"))
+                .contains("second"));
+    QVERIFY(TestUtils::readFile(tmp.filePath("Some.Movie.2020_copy.pl.srt"))
+                .contains("first"));
+  }
+
+  void languageCodeIsTheOneOfDownloadedSubtitles() {
+    QNapiConfig cfg = config().setGeneralConfig(
+        config().generalConfig().setLangInFileName(true));
+    auto e = engine("A");
+    e->results["en"] = {{"backup", SUBTITLE_GOOD}};
+    QNapi napi(cfg, Engines{e});
+    QCOMPARE(
+        downloadForMovie(console, movie("backup.avi"), 1, 1, cfg, napi),
+        int(EC_OK));
+    QVERIFY(QFile::exists(tmp.filePath("backup.en.srt")));
+    QVERIFY(!QFile::exists(tmp.filePath("backup.pl.srt")));
+  }
+
   void cliExitCodeWhenNothingFound() {
     auto e = engine("A");
     QNapi napi(config(), Engines{e});
